@@ -370,11 +370,16 @@ function getAllTime(sessId) {
 
 // ===== AUTH =====
 function doSignIn() {
-  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => {
-    if (e.code === 'auth/popup-blocked') {
-      auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
-    }
-  });
+  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+  if (isMobile) {
+    auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+  } else {
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => {
+      if (e.code === 'auth/popup-blocked') {
+        auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+      }
+    });
+  }
 }
 
 auth.onAuthStateChanged(user => {
