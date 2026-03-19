@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GolfOS">
+<meta name="theme-color" content="#101014">
+<title>GolfOS</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#101014;--bg2:#18181e;--bg3:#1f1f28;--bg4:#28283a;
+  --bdr:#2a2a3a;--bdr2:#35354a;
+  --tx:#e8e6f0;--tx2:#9896a8;--tx3:#605e70;
+  --ac:#2ecc71;--acd:rgba(46,204,113,.15);--acg:rgba(46,204,113,.3);
+  --gn:#3dd68c;--gnd:rgba(61,214,140,.15);
+  --rd:#f04060;--rdd:rgba(240,64,96,.15);
+  --yl:#f0c040;--yld:rgba(240,192,64,.15);
+  --bl:#4d8ef0;--bld:rgba(77,142,240,.15);
+  --r:10px;--rs:6px;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--tx);font-family:'Archivo',sans-serif;min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;padding-top:var(--st);}
+input,select,textarea,button{font-family:'Archivo',sans-serif;}
+
+/* AUTH */
+#authScreen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;padding:20px;text-align:center;}
+#authScreen h1{font-size:2rem;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,var(--ac),#a8e6cf);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-transform:uppercase;margin-bottom:6px;}
+#authScreen p{color:var(--tx2);font-size:.85rem;margin-bottom:32px;}
+.g-btn{display:flex;align-items:center;gap:10px;padding:12px 28px;border:1px solid var(--bdr2);border-radius:var(--r);background:var(--bg2);color:var(--tx);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.g-btn:hover{border-color:var(--ac);background:var(--acd);}
+.g-btn svg{width:20px;height:20px;}
+
+/* APP */
+#mainApp{display:none;}
+.app{max-width:480px;margin:0 auto;padding:0 16px;padding-bottom:calc(80px + var(--sb));}
+
+/* HEADER */
+.hdr{padding:20px 0 14px;display:flex;justify-content:space-between;align-items:center;}
+.hdr h1{font-size:1.3rem;font-weight:800;letter-spacing:1px;background:linear-gradient(135deg,var(--ac),#a8e6cf);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-transform:uppercase;}
+.hdr-r{display:flex;align-items:center;gap:10px;}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--tx3);transition:background .3s;}
+.sync-dot.on{background:var(--gn);}
+.mode-pill{font-family:'IBM Plex Mono',monospace;font-size:.68rem;padding:4px 10px;border:1px solid var(--bdr);border-radius:20px;color:var(--tx2);letter-spacing:.5px;cursor:pointer;transition:all .2s;background:transparent;}
+.mode-pill:hover{border-color:var(--ac);color:var(--ac);}
+.mode-pill.in{border-color:var(--ac);color:var(--ac);}
+
+/* NAV */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--bdr);display:flex;justify-content:center;gap:0;padding-bottom:var(--sb);z-index:100;}
+.bnav button{flex:1;max-width:160px;padding:12px 0 10px;background:none;border:none;color:var(--tx3);font-size:.65rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:color .2s;}
+.bnav button.act{color:var(--ac);}
+.bnav button svg{width:20px;height:20px;}
+
+/* WEEK LABEL */
+.wk-label{font-family:'IBM Plex Mono',monospace;font-size:.75rem;color:var(--tx3);margin-bottom:16px;text-align:center;}
+
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;margin-bottom:12px;}
+.card-title{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx2);margin-bottom:12px;}
+
+/* MOBILITY */
+.mob-card{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.mob-card .left{display:flex;align-items:center;gap:12px;}
+.mob-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:var(--bg3);border:1px solid var(--bdr);transition:all .3s;}
+.mob-icon.done{background:var(--acd);border-color:var(--ac);}
+.mob-label{font-size:.9rem;font-weight:600;}
+.mob-sub{font-size:.72rem;color:var(--tx3);margin-top:2px;}
+.mob-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--bdr2);display:flex;align-items:center;justify-content:center;transition:all .3s;flex-shrink:0;}
+.mob-check.done{border-color:var(--ac);background:var(--ac);}
+.mob-check svg{width:16px;height:16px;opacity:0;transition:opacity .2s;}
+.mob-check.done svg{opacity:1;}
+
+/* SESSION ITEMS */
+.sess-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bdr);}
+.sess-item:last-child{border-bottom:none;}
+.sess-info{display:flex;flex-direction:column;gap:2px;}
+.sess-name{font-size:.85rem;font-weight:600;}
+.sess-count{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--tx3);}
+.sess-btns{display:flex;align-items:center;gap:6px;}
+.cnt-btn{width:32px;height:32px;border-radius:var(--rs);border:1px solid var(--bdr);background:var(--bg3);color:var(--tx);font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.cnt-btn:active{transform:scale(.92);background:var(--acd);border-color:var(--ac);}
+.cnt-val{font-family:'IBM Plex Mono',monospace;font-size:.9rem;font-weight:600;min-width:28px;text-align:center;}
+
+/* STATS VIEW */
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bdr);}
+.stat-row:last-child{border-bottom:none;}
+.stat-label{font-size:.85rem;font-weight:500;color:var(--tx2);}
+.stat-val{font-family:'IBM Plex Mono',monospace;font-size:.95rem;font-weight:700;}
+
+/* STREAK */
+.streak-bar{display:flex;gap:4px;margin-bottom:16px;justify-content:center;}
+.streak-dot{width:32px;height:32px;border-radius:var(--rs);background:var(--bg3);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:600;color:var(--tx3);position:relative;}
+.streak-dot.done{background:var(--acd);border-color:var(--ac);color:var(--ac);}
+.streak-dot.today{border-color:var(--tx2);}
+
+/* SETTINGS */
+.sett-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--bdr);}
+.sett-item:last-child{border-bottom:none;}
+.sett-label{font-size:.85rem;font-weight:600;}
+.sett-desc{font-size:.72rem;color:var(--tx3);margin-top:2px;}
+.toggle{width:44px;height:26px;border-radius:13px;background:var(--bg4);border:1px solid var(--bdr);cursor:pointer;position:relative;transition:all .3s;flex-shrink:0;}
+.toggle.on{background:var(--ac);border-color:var(--ac);}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .3s;}
+.toggle.on::after{transform:translateX(18px);}
+.danger-btn{padding:10px 20px;border:1px solid var(--rd);border-radius:var(--rs);background:var(--rdd);color:var(--rd);font-size:.8rem;font-weight:600;cursor:pointer;margin-top:16px;width:100%;transition:all .2s;}
+.danger-btn:active{transform:scale(.97);}
+
+/* VIEWS */
+.view{display:none;}
+.view.act{display:block;}
+
+/* TOAST */
+#tst{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg3);border:1px solid var(--bdr2);color:var(--tx);font-size:.82rem;font-weight:600;padding:10px 24px;border-radius:var(--r);z-index:999;transition:transform .3s ease;pointer-events:none;}
+#tst.sh{transform:translateX(-50%) translateY(0);}
+
+/* SECTION HEADER */
+.sec-hdr{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);margin:20px 0 10px;padding-left:2px;}
+
+/* RESET CONFIRM */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;}
+.confirm-overlay.sh{opacity:1;pointer-events:auto;}
+.confirm-box{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--r);padding:24px;max-width:320px;text-align:center;}
+.confirm-box p{font-size:.9rem;margin-bottom:16px;line-height:1.5;}
+.confirm-btns{display:flex;gap:10px;justify-content:center;}
+.confirm-btns button{padding:10px 20px;border-radius:var(--rs);font-size:.82rem;font-weight:600;cursor:pointer;border:none;}
+.confirm-cancel{background:var(--bg3);color:var(--tx);}
+.confirm-danger{background:var(--rd);color:#fff;}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+  <h1>GolfOS</h1>
+  <p>Practice Accountability</p>
+  <button class="g-btn" onclick="doSignIn()">
+    <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+    Sign in with Google
+  </button>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+  <div class="app">
+    <div class="hdr">
+      <h1>GolfOS</h1>
+      <div class="hdr-r">
+        <div class="sync-dot" id="syncDot"></div>
+        <button class="mode-pill" id="modePill" onclick="toggleMode()">OFF-SEASON</button>
+      </div>
+    </div>
+
+    <!-- TRACK VIEW -->
+    <div class="view act" id="v-track">
+      <div class="wk-label" id="weekLabel"></div>
+      <div class="streak-bar" id="streakBar"></div>
+
+      <!-- Mobility -->
+      <div class="card mob-card" id="mobCard" onclick="toggleMobility()">
+        <div class="left">
+          <div class="mob-icon" id="mobIcon">🧘</div>
+          <div>
+            <div class="mob-label">Daily Mobility</div>
+            <div class="mob-sub" id="mobSub">T-spine, pecs, lats, wall slides</div>
+          </div>
+        </div>
+        <div class="mob-check" id="mobCheck">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </div>
+
+      <!-- Sessions -->
+      <div class="sec-hdr" id="sessHeader">PRACTICE SESSIONS</div>
+      <div class="card" id="sessCard"></div>
+    </div>
+
+    <!-- STATS VIEW -->
+    <div class="view" id="v-stats">
+      <div class="sec-hdr">ALL-TIME TOTALS</div>
+      <div class="card" id="allTimeStats"></div>
+      <div class="sec-hdr">THIS WEEK</div>
+      <div class="card" id="weekStats"></div>
+      <div class="sec-hdr">MOBILITY STREAK</div>
+      <div class="card" id="mobStreak"></div>
+    </div>
+
+    <!-- SETTINGS VIEW -->
+    <div class="view" id="v-settings">
+      <div class="sec-hdr">MODE</div>
+      <div class="card">
+        <div class="sett-item">
+          <div>
+            <div class="sett-label">In-Season Mode</div>
+            <div class="sett-desc">Switch between off-season and in-season tracking</div>
+          </div>
+          <div class="toggle" id="settToggle" onclick="toggleMode()"></div>
+        </div>
+      </div>
+      <div class="sec-hdr">DATA</div>
+      <div class="card">
+        <div class="sett-item">
+          <div>
+            <div class="sett-label">Export Data</div>
+            <div class="sett-desc">Download a backup of all your data</div>
+          </div>
+          <button class="cnt-btn" onclick="expData()" style="width:auto;padding:6px 14px;font-size:.75rem;">Export</button>
+        </div>
+        <div class="sett-item">
+          <div>
+            <div class="sett-label">Reset Week</div>
+            <div class="sett-desc">Clear this week's session counts</div>
+          </div>
+          <button class="cnt-btn" onclick="confirmReset('week')" style="width:auto;padding:6px 14px;font-size:.75rem;border-color:var(--yl);color:var(--yl);">Reset</button>
+        </div>
+      </div>
+      <button class="danger-btn" onclick="confirmReset('all')">Reset All Data</button>
+      <div style="text-align:center;margin-top:20px;">
+        <span style="font-size:.7rem;color:var(--tx3);">GolfOS v2 · Firebase Synced</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="bnav">
+    <button class="act" onclick="go('track')" id="nav-track">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Track
+    </button>
+    <button onclick="go('stats')" id="nav-stats">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Stats
+    </button>
+    <button onclick="go('settings')" id="nav-settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+  </nav>
+</div>
+
+<!-- TOAST -->
+<div id="tst"></div>
+
+<!-- CONFIRM OVERLAY -->
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <p id="confirmMsg"></p>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="confirm-danger" id="confirmBtn">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== FIREBASE CONFIG =====
+const firebaseConfig = {
+  apiKey: "AIzaSyBl_UgrA0Y15vZ0HfhQr0aKs542RNZu0rI",
+  authDomain: "liftos-76b82.firebaseapp.com",
+  databaseURL: "https://liftos-76b82-default-rtdb.firebaseio.com",
+  projectId: "liftos-76b82",
+  storageBucket: "liftos-76b82.firebasestorage.app",
+  messagingSenderId: "533099186089",
+  appId: "1:533099186089:web:62af010ca789d2c56f66b8",
+  measurementId: "G-CVVK8HQT19"
+};
+
+const FB_PATH = 'golfos2';
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+let dbRef = null;
+let syncReady = false;
+let svTimer = null;
+
+// ===== DATA MODEL =====
+const OFF_SESSIONS = [
+  { id:'sim', name:'Simulator Session', icon:'🖥️' },
+  { id:'chip30', name:'Chip Practice (30 shots)', icon:'⛳' },
+  { id:'putt_mirror', name:'Putting w/ Mirror & Alignment (25)', icon:'🪞' },
+  { id:'putt_free', name:'Putting Free (25)', icon:'🏌️' }
+];
+
+const IN_SESSIONS = [
+  { id:'rounds9', name:'Rounds (9-hole units)', icon:'🏌️' },
+  { id:'driver', name:'Driver', icon:'🔴' },
+  { id:'hyb_fw', name:'Hybrid & Fairway Woods', icon:'🟠' },
+  { id:'long_mid', name:'Long & Mid Irons', icon:'🟡' },
+  { id:'full_wedge', name:'Short Irons & Full Wedges', icon:'🟢' },
+  { id:'wedge_30_90', name:'30-90 Yard Wedges', icon:'🔵' },
+  { id:'short_game', name:'Short Game', icon:'🟣' },
+  { id:'putting', name:'Putting', icon:'⚪' }
+];
+
+function getWeekId(d) {
+  const dt = d || new Date();
+  const mon = new Date(dt);
+  const day = mon.getDay();
+  const diff = mon.getDate() - day + (day === 0 ? -6 : 1);
+  mon.setDate(diff);
+  mon.setHours(0,0,0,0);
+  return mon.toISOString().split('T')[0];
+}
+
+function getTodayId() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function getDayOfWeek() {
+  const d = new Date().getDay();
+  return d === 0 ? 6 : d - 1; // Mon=0 ... Sun=6
+}
+
+function defs() {
+  return {
+    mode: 'off', // 'off' or 'in'
+    weeks: {},
+    allTime: {},
+    mobilityDays: {},
+    mobilityStreak: 0,
+    bestStreak: 0
+  };
+}
+
+let D = defs();
+
+function ld() {
+  try { const s = JSON.parse(localStorage.getItem('golfos2')); if (s && s.mode) return s; } catch {}
+  return defs();
+}
+
+function sv() {
+  localStorage.setItem('golfos2', JSON.stringify(D));
+  if (dbRef && syncReady) {
+    clearTimeout(svTimer);
+    svTimer = setTimeout(() => { dbRef.set(D).catch(e => console.error('Sync err:', e)); }, 400);
+  }
+}
+
+function ensureWeek() {
+  const wk = getWeekId();
+  if (!D.weeks) D.weeks = {};
+  if (!D.weeks[wk]) {
+    D.weeks[wk] = { sessions: {}, mobility: {} };
+  }
+  if (!D.weeks[wk].sessions) D.weeks[wk].sessions = {};
+  if (!D.weeks[wk].mobility) D.weeks[wk].mobility = {};
+}
+
+function getSessionList() {
+  return D.mode === 'in' ? IN_SESSIONS : OFF_SESSIONS;
+}
+
+function getCount(sessId) {
+  const wk = getWeekId();
+  ensureWeek();
+  return D.weeks[wk].sessions[sessId] || 0;
+}
+
+function getAllTime(sessId) {
+  if (!D.allTime) D.allTime = {};
+  return D.allTime[sessId] || 0;
+}
+
+// ===== AUTH =====
+function doSignIn() {
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => {
+    if (e.code === 'auth/popup-blocked') {
+      auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+    }
+  });
+}
+
+auth.onAuthStateChanged(user => {
+  if (user) {
+    dbRef = db.ref('users/' + user.uid + '/' + FB_PATH);
+    dbRef.once('value').then(snap => {
+      const remote = snap.val();
+      if (remote && remote.mode) {
+        D = remote;
+      } else {
+        D = ld();
+      }
+      syncReady = true;
+      document.getElementById('syncDot').classList.add('on');
+      document.getElementById('authScreen').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      render();
+    });
+    dbRef.on('value', snap => {
+      if (!syncReady) return;
+      const remote = snap.val();
+      if (remote && remote.mode) {
+        D = remote;
+        render();
+      }
+    });
+  } else {
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('mainApp').style.display = 'none';
+  }
+});
+
+// ===== NAVIGATION =====
+let curView = 'track';
+
+function go(v) {
+  curView = v;
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('act'));
+  document.getElementById('v-' + v).classList.add('act');
+  document.querySelectorAll('.bnav button').forEach(b => b.classList.remove('act'));
+  document.getElementById('nav-' + v).classList.add('act');
+  render();
+}
+
+// ===== RENDER =====
+function render() {
+  renderMode();
+  if (curView === 'track') renderTrack();
+  else if (curView === 'stats') renderStats();
+  else if (curView === 'settings') renderSettings();
+}
+
+function renderMode() {
+  const pill = document.getElementById('modePill');
+  const toggle = document.getElementById('settToggle');
+  if (D.mode === 'in') {
+    pill.textContent = 'IN-SEASON';
+    pill.classList.add('in');
+    if (toggle) toggle.classList.add('on');
+  } else {
+    pill.textContent = 'OFF-SEASON';
+    pill.classList.remove('in');
+    if (toggle) toggle.classList.remove('on');
+  }
+}
+
+function renderTrack() {
+  ensureWeek();
+  const wk = getWeekId();
+  const today = getTodayId();
+  const dayIdx = getDayOfWeek();
+
+  // Week label
+  const wkDate = new Date(wk + 'T00:00:00');
+  const endDate = new Date(wkDate);
+  endDate.setDate(endDate.getDate() + 6);
+  const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  document.getElementById('weekLabel').textContent = `Week of ${fmt(wkDate)} – ${fmt(endDate)}`;
+
+  // Streak bar (7 days, Mon-Sun)
+  const days = ['M','T','W','T','F','S','S'];
+  let streakHtml = '';
+  for (let i = 0; i < 7; i++) {
+    const dd = new Date(wkDate);
+    dd.setDate(dd.getDate() + i);
+    const dId = dd.toISOString().split('T')[0];
+    const done = D.weeks[wk]?.mobility?.[dId] || false;
+    const isToday = dId === today;
+    streakHtml += `<div class="streak-dot${done ? ' done' : ''}${isToday ? ' today' : ''}">${days[i]}</div>`;
+  }
+  document.getElementById('streakBar').innerHTML = streakHtml;
+
+  // Mobility
+  const mobDone = D.weeks[wk]?.mobility?.[today] || false;
+  document.getElementById('mobIcon').classList.toggle('done', mobDone);
+  document.getElementById('mobCheck').classList.toggle('done', mobDone);
+  document.getElementById('mobSub').textContent = mobDone ? 'Completed today ✓' : 'T-spine, pecs, lats, wall slides';
+
+  // Sessions
+  const sessions = getSessionList();
+  document.getElementById('sessHeader').textContent = D.mode === 'in' ? 'IN-SEASON SESSIONS' : 'OFF-SEASON SESSIONS';
+
+  let sessHtml = '';
+  sessions.forEach(s => {
+    const cnt = getCount(s.id);
+    const total = getAllTime(s.id);
+    sessHtml += `
+      <div class="sess-item">
+        <div class="sess-info">
+          <div class="sess-name">${s.icon} ${s.name}</div>
+          <div class="sess-count">This week: ${cnt} · All-time: ${total}</div>
+        </div>
+        <div class="sess-btns">
+          <button class="cnt-btn" onclick="decSess('${s.id}')">−</button>
+          <span class="cnt-val">${cnt}</span>
+          <button class="cnt-btn" onclick="incSess('${s.id}')">+</button>
+        </div>
+      </div>`;
+  });
+  document.getElementById('sessCard').innerHTML = sessHtml;
+}
+
+function renderStats() {
+  // All-time
+  const allSessions = [...OFF_SESSIONS, ...IN_SESSIONS];
+  const seen = new Set();
+  let atHtml = '';
+  allSessions.forEach(s => {
+    if (seen.has(s.id)) return;
+    seen.add(s.id);
+    const total = getAllTime(s.id);
+    if (total > 0) {
+      atHtml += `<div class="stat-row"><span class="stat-label">${s.icon} ${s.name}</span><span class="stat-val">${total}</span></div>`;
+    }
+  });
+  if (!atHtml) atHtml = '<div style="text-align:center;padding:12px;color:var(--tx3);font-size:.82rem;">No sessions logged yet</div>';
+  document.getElementById('allTimeStats').innerHTML = atHtml;
+
+  // This week
+  ensureWeek();
+  const wk = getWeekId();
+  const sessions = getSessionList();
+  let wkHtml = '';
+  let wkTotal = 0;
+  sessions.forEach(s => {
+    const cnt = getCount(s.id);
+    if (cnt > 0) {
+      wkHtml += `<div class="stat-row"><span class="stat-label">${s.icon} ${s.name}</span><span class="stat-val">${cnt}</span></div>`;
+      wkTotal += cnt;
+    }
+  });
+  // Mobility count this week
+  const mobCount = Object.values(D.weeks[wk]?.mobility || {}).filter(Boolean).length;
+  wkHtml += `<div class="stat-row"><span class="stat-label">🧘 Mobility Days</span><span class="stat-val">${mobCount}/7</span></div>`;
+  if (wkTotal === 0 && mobCount === 0) {
+    wkHtml = '<div style="text-align:center;padding:12px;color:var(--tx3);font-size:.82rem;">Nothing tracked this week yet</div>';
+  }
+  document.getElementById('weekStats').innerHTML = wkHtml;
+
+  // Mobility streak
+  const streak = calcStreak();
+  document.getElementById('mobStreak').innerHTML = `
+    <div class="stat-row"><span class="stat-label">Current Streak</span><span class="stat-val" style="color:var(--ac);">${streak} day${streak !== 1 ? 's' : ''}</span></div>
+    <div class="stat-row"><span class="stat-label">Best Streak</span><span class="stat-val">${D.bestStreak || 0} day${(D.bestStreak||0) !== 1 ? 's' : ''}</span></div>
+    <div class="stat-row"><span class="stat-label">Total Mobility Days</span><span class="stat-val">${countTotalMobility()}</span></div>`;
+}
+
+function renderSettings() {
+  renderMode();
+}
+
+// ===== ACTIONS =====
+function toggleMobility() {
+  ensureWeek();
+  const wk = getWeekId();
+  const today = getTodayId();
+  const cur = D.weeks[wk].mobility[today] || false;
+  D.weeks[wk].mobility[today] = !cur;
+  // Update streak
+  const streak = calcStreak();
+  D.mobilityStreak = streak;
+  if (streak > (D.bestStreak || 0)) D.bestStreak = streak;
+  sv();
+  render();
+  if (!cur) toast('Mobility logged ✓');
+}
+
+function incSess(id) {
+  ensureWeek();
+  const wk = getWeekId();
+  if (!D.weeks[wk].sessions[id]) D.weeks[wk].sessions[id] = 0;
+  D.weeks[wk].sessions[id]++;
+  if (!D.allTime) D.allTime = {};
+  if (!D.allTime[id]) D.allTime[id] = 0;
+  D.allTime[id]++;
+  sv();
+  render();
+}
+
+function decSess(id) {
+  ensureWeek();
+  const wk = getWeekId();
+  const cur = D.weeks[wk].sessions[id] || 0;
+  if (cur <= 0) return;
+  D.weeks[wk].sessions[id]--;
+  if (!D.allTime) D.allTime = {};
+  if (D.allTime[id] > 0) D.allTime[id]--;
+  sv();
+  render();
+}
+
+function toggleMode() {
+  D.mode = D.mode === 'in' ? 'off' : 'in';
+  sv();
+  render();
+  toast(D.mode === 'in' ? 'In-Season Mode' : 'Off-Season Mode');
+}
+
+// ===== STREAK CALC =====
+function calcStreak() {
+  let streak = 0;
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const dId = d.toISOString().split('T')[0];
+    const wkId = getWeekId(d);
+    
+    if (D.weeks?.[wkId]?.mobility?.[dId]) {
+      streak++;
+    } else {
+      // If it's today and not checked yet, don't break streak
+      if (i === 0) continue;
+      break;
+    }
+  }
+  return streak;
+}
+
+function countTotalMobility() {
+  let count = 0;
+  if (!D.weeks) return 0;
+  Object.values(D.weeks).forEach(wk => {
+    if (wk.mobility) {
+      count += Object.values(wk.mobility).filter(Boolean).length;
+    }
+  });
+  return count;
+}
+
+// ===== RESET =====
+let pendingReset = null;
+
+function confirmReset(type) {
+  pendingReset = type;
+  const msg = type === 'all'
+    ? 'Reset all data? This cannot be undone.'
+    : 'Reset this week\'s session counts?';
+  document.getElementById('confirmMsg').textContent = msg;
+  document.getElementById('confirmBtn').onclick = doReset;
+  document.getElementById('confirmOverlay').classList.add('sh');
+}
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('sh');
+  pendingReset = null;
+}
+
+function doReset() {
+  if (pendingReset === 'all') {
+    D = defs();
+    sv();
+    toast('All data reset');
+  } else if (pendingReset === 'week') {
+    const wk = getWeekId();
+    if (D.weeks && D.weeks[wk]) {
+      // Subtract week counts from all-time
+      const sessions = D.weeks[wk].sessions || {};
+      Object.entries(sessions).forEach(([id, cnt]) => {
+        if (D.allTime && D.allTime[id]) {
+          D.allTime[id] = Math.max(0, D.allTime[id] - cnt);
+        }
+      });
+      D.weeks[wk].sessions = {};
+    }
+    sv();
+    toast('Week reset');
+  }
+  closeConfirm();
+  render();
+}
+
+// ===== EXPORT =====
+function expData() {
+  const b = new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = 'golfos_backup.json';
+  a.click();
+  toast('Exported ✓');
+}
+
+// ===== TOAST =====
+function toast(msg) {
+  const t = document.getElementById('tst');
+  t.textContent = msg;
+  t.classList.add('sh');
+  setTimeout(() => t.classList.remove('sh'), 2000);
+}
+
+// ===== AUTO WEEK RESET CHECK =====
+// No auto-reset — weeks accumulate naturally, counters reset by virtue of new week ID
+</script>
+</body>
+</html>
