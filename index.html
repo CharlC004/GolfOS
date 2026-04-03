@@ -6,694 +6,717 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GolfOS">
-<meta name="theme-color" content="#101014">
+<meta name="theme-color" content="#1a2e1a">
 <title>GolfOS</title>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800&family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#101014;--bg2:#18181e;--bg3:#1f1f28;--bg4:#28283a;
-  --bdr:#2a2a3a;--bdr2:#35354a;
-  --tx:#e8e6f0;--tx2:#9896a8;--tx3:#605e70;
-  --ac:#2ecc71;--acd:rgba(46,204,113,.15);--acg:rgba(46,204,113,.3);
-  --gn:#3dd68c;--gnd:rgba(61,214,140,.15);
-  --rd:#f04060;--rdd:rgba(240,64,96,.15);
-  --yl:#f0c040;--yld:rgba(240,192,64,.15);
-  --bl:#4d8ef0;--bld:rgba(77,142,240,.15);
-  --r:10px;--rs:6px;
-  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+:root {
+  --bg: #0f1a0f; --bg2: #162016; --bg3: #1d2b1d; --bg4: #253525;
+  --card: #1a2a1a; --card2: #1f301f; --card3: #243424;
+  --bdr: #2a3f2a; --bdr2: #345034;
+  --tx: #e8e4d8; --tx2: #b0a890; --tx3: #7a7060;
+  --ac: #c8a84e; --acd: rgba(200,168,78,.12); --acg: rgba(200,168,78,.25);
+  --gn: #5a9e6a; --gnd: rgba(90,158,106,.12);
+  --rd: #c45a50; --rdd: rgba(196,90,80,.12);
+  --bl: #5a8ab0; --bld: rgba(90,138,176,.12);
+  --wh: #f5f0e0;
+  --r: 8px; --rs: 4px;
+  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
 }
-*{margin:0;padding:0;box-sizing:border-box;}
-body{background:var(--bg);color:var(--tx);font-family:'Archivo',sans-serif;min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent;padding-top:var(--st);}
-input,select,textarea,button{font-family:'Archivo',sans-serif;}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background:var(--bg); color:var(--tx); font-family:var(--font-body); min-height:100dvh; overflow-x:hidden; -webkit-tap-highlight-color:transparent; padding-top:var(--st); }
+input,select,textarea,button { font-family:var(--font-body); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--bdr); border-radius:2px; }
 
 /* AUTH */
-#authScreen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;padding:20px;text-align:center;}
-#authScreen h1{font-size:2rem;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,var(--ac),#a8e6cf);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-transform:uppercase;margin-bottom:6px;}
-#authScreen p{color:var(--tx2);font-size:.85rem;margin-bottom:32px;}
-.g-btn{display:flex;align-items:center;gap:10px;padding:12px 28px;border:1px solid var(--bdr2);border-radius:var(--r);background:var(--bg2);color:var(--tx);font-size:.9rem;font-weight:600;cursor:pointer;transition:all .2s;}
-.g-btn:hover{border-color:var(--ac);background:var(--acd);}
-.g-btn svg{width:20px;height:20px;}
+#authScreen { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100dvh; padding:24px; text-align:center; }
+#authScreen h1 { font-family:var(--font-display); font-size:2.4rem; font-weight:700; color:var(--ac); letter-spacing:1px; margin-bottom:4px; }
+#authScreen .sub { color:var(--tx3); font-size:.85rem; letter-spacing:3px; text-transform:uppercase; margin-bottom:40px; }
+#authScreen button { background:var(--card); border:1px solid var(--bdr); color:var(--tx); padding:14px 32px; border-radius:var(--r); font-size:1rem; font-weight:500; cursor:pointer; transition:all .2s; }
+#authScreen button:hover { border-color:var(--ac); background:var(--bg3); }
+#authErr { color:var(--rd); font-size:.85rem; margin-top:12px; min-height:20px; }
 
-/* APP */
-#mainApp{display:none;}
-.app{max-width:480px;margin:0 auto;padding:0 16px;padding-bottom:calc(80px + var(--sb));}
+/* APP SHELL */
+#app { display:none; padding-bottom:80px; }
+.header { padding:16px 20px 12px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--bdr); }
+.header h1 { font-family:var(--font-display); font-size:1.3rem; font-weight:700; color:var(--ac); }
+.header .signout { color:var(--tx3); font-size:.75rem; cursor:pointer; padding:6px 10px; border:1px solid var(--bdr); border-radius:var(--rs); background:none; }
+.header .signout:hover { border-color:var(--tx3); }
 
-/* HEADER */
-.hdr{padding:20px 0 14px;display:flex;justify-content:space-between;align-items:center;}
-.hdr h1{font-size:1.3rem;font-weight:800;letter-spacing:1px;background:linear-gradient(135deg,var(--ac),#a8e6cf);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-transform:uppercase;}
-.hdr-r{display:flex;align-items:center;gap:10px;}
-.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--tx3);transition:background .3s;}
-.sync-dot.on{background:var(--gn);}
-.mode-pill{font-family:'IBM Plex Mono',monospace;font-size:.68rem;padding:4px 10px;border:1px solid var(--bdr);border-radius:20px;color:var(--tx2);letter-spacing:.5px;cursor:pointer;transition:all .2s;background:transparent;}
-.mode-pill:hover{border-color:var(--ac);color:var(--ac);}
-.mode-pill.in{border-color:var(--ac);color:var(--ac);}
+/* TABS */
+.tab-bar { position:fixed; bottom:0; left:0; right:0; background:var(--bg); border-top:1px solid var(--bdr); display:flex; padding-bottom:var(--sb); z-index:100; }
+.tab-bar button { flex:1; background:none; border:none; color:var(--tx3); padding:10px 4px 8px; font-size:.65rem; font-weight:500; letter-spacing:.5px; text-transform:uppercase; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:3px; transition:color .2s; }
+.tab-bar button.act { color:var(--ac); }
+.tab-bar button svg { width:20px; height:20px; }
+.tab-content { display:none; }
+.tab-content.act { display:block; }
 
-/* NAV */
-.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--bdr);display:flex;justify-content:center;gap:0;padding-bottom:var(--sb);z-index:100;}
-.bnav button{flex:1;max-width:160px;padding:12px 0 10px;background:none;border:none;color:var(--tx3);font-size:.65rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;transition:color .2s;}
-.bnav button.act{color:var(--ac);}
-.bnav button svg{width:20px;height:20px;}
+/* CALENDAR */
+.cal-header { display:flex; align-items:center; justify-content:space-between; padding:16px 20px 8px; }
+.cal-header .month { font-family:var(--font-display); font-size:1.1rem; font-weight:600; color:var(--tx); }
+.cal-header button { background:none; border:1px solid var(--bdr); color:var(--tx2); width:32px; height:32px; border-radius:var(--rs); cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.cal-header button:hover { border-color:var(--ac); color:var(--ac); }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; padding:8px 16px 12px; }
+.cal-day-label { text-align:center; font-size:.65rem; color:var(--tx3); text-transform:uppercase; letter-spacing:1px; padding:4px 0; font-weight:600; }
+.cal-day { aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:var(--rs); font-size:.85rem; cursor:pointer; transition:all .15s; position:relative; color:var(--tx2); border:1px solid transparent; }
+.cal-day:hover { border-color:var(--bdr2); }
+.cal-day.today { border-color:var(--ac); color:var(--ac); font-weight:600; }
+.cal-day.has-entry { background:var(--gnd); color:var(--gn); font-weight:600; }
+.cal-day.has-entry.today { border-color:var(--ac); }
+.cal-day.selected { background:var(--acg); color:var(--ac); font-weight:700; border-color:var(--ac); }
+.cal-day.other-month { color:var(--tx3); opacity:.3; }
+.cal-day .dots { position:absolute; bottom:3px; display:flex; gap:2px; }
+.cal-day .dots span { width:4px; height:4px; border-radius:50%; }
 
-/* WEEK LABEL */
-.wk-label{font-family:'IBM Plex Mono',monospace;font-size:.75rem;color:var(--tx3);margin-bottom:16px;text-align:center;}
+/* DAY PANEL */
+.day-panel { padding:0 16px 20px; }
+.day-panel .date-title { font-family:var(--font-display); font-size:1rem; font-weight:600; color:var(--tx); padding:12px 4px 8px; border-bottom:1px solid var(--bdr); margin-bottom:12px; }
+.day-panel .empty { color:var(--tx3); font-size:.85rem; padding:20px; text-align:center; font-style:italic; }
+.entry-card { background:var(--card); border:1px solid var(--bdr); border-radius:var(--r); padding:14px 16px; margin-bottom:8px; }
+.entry-card .entry-type { font-size:.7rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; margin-bottom:6px; padding:3px 8px; border-radius:var(--rs); display:inline-block; }
+.entry-card .entry-type.practice { background:var(--gnd); color:var(--gn); }
+.entry-card .entry-type.round { background:var(--bld); color:var(--bl); }
+.entry-card .entry-notes { color:var(--tx2); font-size:.9rem; line-height:1.5; margin-top:8px; }
+.entry-card .entry-meta { color:var(--tx3); font-size:.75rem; margin-top:6px; }
+.entry-card .entry-drills { margin-top:8px; display:flex; flex-wrap:wrap; gap:4px; }
+.entry-card .drill-tag { font-size:.7rem; padding:2px 8px; background:var(--acd); color:var(--ac); border-radius:10px; }
+.entry-card .delete-btn { color:var(--tx3); font-size:.7rem; cursor:pointer; background:none; border:none; float:right; padding:2px 6px; }
+.entry-card .delete-btn:hover { color:var(--rd); }
 
-/* CARD */
-.card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:16px;margin-bottom:12px;}
-.card-title{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--tx2);margin-bottom:12px;}
+/* FOCUS BLOCK */
+.focus-section { padding:0 16px 8px; }
+.focus-card { background:linear-gradient(135deg, var(--card) 0%, var(--card2) 100%); border:1px solid var(--ac); border-left:3px solid var(--ac); border-radius:var(--r); padding:14px 16px; margin:8px 0; }
+.focus-card h3 { font-family:var(--font-display); font-size:.9rem; font-weight:600; color:var(--ac); margin-bottom:8px; letter-spacing:.5px; }
+.focus-card .focus-items { color:var(--tx2); font-size:.85rem; line-height:1.6; }
+.focus-card .edit-focus { color:var(--tx3); font-size:.7rem; cursor:pointer; background:none; border:none; float:right; text-decoration:underline; }
+.focus-card .edit-focus:hover { color:var(--ac); }
 
-/* MOBILITY */
-.mob-card{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
-.mob-card .left{display:flex;align-items:center;gap:12px;}
-.mob-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:var(--bg3);border:1px solid var(--bdr);transition:all .3s;}
-.mob-icon.done{background:var(--acd);border-color:var(--ac);}
-.mob-label{font-size:.9rem;font-weight:600;}
-.mob-sub{font-size:.72rem;color:var(--tx3);margin-top:2px;}
-.mob-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--bdr2);display:flex;align-items:center;justify-content:center;transition:all .3s;flex-shrink:0;}
-.mob-check.done{border-color:var(--ac);background:var(--ac);}
-.mob-check svg{width:16px;height:16px;opacity:0;transition:opacity .2s;}
-.mob-check.done svg{opacity:1;}
+/* DRILL LIBRARY */
+.lib-section { padding:12px 16px; }
+.lib-section h2 { font-family:var(--font-display); font-size:1rem; font-weight:600; color:var(--tx); margin-bottom:12px; }
+.cat-tabs { display:flex; gap:6px; padding-bottom:12px; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.cat-tabs::-webkit-scrollbar { display:none; }
+.cat-tab { white-space:nowrap; padding:6px 14px; border-radius:20px; font-size:.75rem; font-weight:600; letter-spacing:.5px; text-transform:uppercase; cursor:pointer; border:1px solid var(--bdr); color:var(--tx2); background:none; transition:all .2s; flex-shrink:0; }
+.cat-tab.act { background:var(--acg); border-color:var(--ac); color:var(--ac); }
+.drill-card { background:var(--card); border:1px solid var(--bdr); border-radius:var(--r); padding:14px 16px; margin-bottom:8px; cursor:pointer; transition:border-color .2s; }
+.drill-card:hover { border-color:var(--bdr2); }
+.drill-card.expanded { border-color:var(--ac); }
+.drill-card h4 { font-size:.9rem; font-weight:600; color:var(--tx); margin-bottom:2px; }
+.drill-card .drill-principle { font-size:.75rem; color:var(--ac); font-style:italic; margin-bottom:6px; }
+.drill-card .drill-desc { font-size:.85rem; color:var(--tx2); line-height:1.5; display:none; }
+.drill-card.expanded .drill-desc { display:block; }
 
-/* SESSION ITEMS */
-.sess-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bdr);}
-.sess-item:last-child{border-bottom:none;}
-.sess-info{display:flex;flex-direction:column;gap:2px;}
-.sess-name{font-size:.85rem;font-weight:600;}
-.sess-count{font-family:'IBM Plex Mono',monospace;font-size:.72rem;color:var(--tx3);}
-.sess-btns{display:flex;align-items:center;gap:6px;}
-.cnt-btn{width:32px;height:32px;border-radius:var(--rs);border:1px solid var(--bdr);background:var(--bg3);color:var(--tx);font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
-.cnt-btn:active{transform:scale(.92);background:var(--acd);border-color:var(--ac);}
-.cnt-val{font-family:'IBM Plex Mono',monospace;font-size:.9rem;font-weight:600;min-width:28px;text-align:center;}
+/* PRACTICE BLOCKS */
+.block-card { background:var(--card); border:1px solid var(--bdr); border-radius:var(--r); padding:14px 16px; margin-bottom:8px; }
+.block-card h4 { font-size:.9rem; font-weight:600; color:var(--tx); margin-bottom:4px; }
+.block-card .block-drills { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+.block-card .block-actions { display:flex; gap:8px; margin-top:10px; }
+.block-card .block-actions button { font-size:.7rem; padding:4px 12px; border-radius:var(--rs); cursor:pointer; border:1px solid var(--bdr); background:none; color:var(--tx2); }
+.block-card .block-actions button:hover { border-color:var(--ac); color:var(--ac); }
+.block-card .block-actions button.active-block { background:var(--acg); border-color:var(--ac); color:var(--ac); }
 
-/* STATS VIEW */
-.stat-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bdr);}
-.stat-row:last-child{border-bottom:none;}
-.stat-label{font-size:.85rem;font-weight:500;color:var(--tx2);}
-.stat-val{font-family:'IBM Plex Mono',monospace;font-size:.95rem;font-weight:700;}
+/* ADD BUTTONS */
+.add-row { display:flex; gap:8px; padding:12px 16px; }
+.add-btn { flex:1; padding:12px; border-radius:var(--r); border:1px dashed var(--bdr); background:none; color:var(--tx2); font-size:.8rem; font-weight:500; cursor:pointer; transition:all .2s; }
+.add-btn:hover { border-color:var(--ac); color:var(--ac); }
 
-/* STREAK */
-.streak-bar{display:flex;gap:4px;margin-bottom:16px;justify-content:center;}
-.streak-dot{width:32px;height:32px;border-radius:var(--rs);background:var(--bg3);border:1px solid var(--bdr);display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:600;color:var(--tx3);position:relative;}
-.streak-dot.done{background:var(--acd);border-color:var(--ac);color:var(--ac);}
-.streak-dot.today{border-color:var(--tx2);}
-
-/* SETTINGS */
-.sett-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--bdr);}
-.sett-item:last-child{border-bottom:none;}
-.sett-label{font-size:.85rem;font-weight:600;}
-.sett-desc{font-size:.72rem;color:var(--tx3);margin-top:2px;}
-.toggle{width:44px;height:26px;border-radius:13px;background:var(--bg4);border:1px solid var(--bdr);cursor:pointer;position:relative;transition:all .3s;flex-shrink:0;}
-.toggle.on{background:var(--ac);border-color:var(--ac);}
-.toggle::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .3s;}
-.toggle.on::after{transform:translateX(18px);}
-.danger-btn{padding:10px 20px;border:1px solid var(--rd);border-radius:var(--rs);background:var(--rdd);color:var(--rd);font-size:.8rem;font-weight:600;cursor:pointer;margin-top:16px;width:100%;transition:all .2s;}
-.danger-btn:active{transform:scale(.97);}
-
-/* VIEWS */
-.view{display:none;}
-.view.act{display:block;}
-
-/* TOAST */
-#tst{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--bg3);border:1px solid var(--bdr2);color:var(--tx);font-size:.82rem;font-weight:600;padding:10px 24px;border-radius:var(--r);z-index:999;transition:transform .3s ease;pointer-events:none;}
-#tst.sh{transform:translateX(-50%) translateY(0);}
-
-/* SECTION HEADER */
-.sec-hdr{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);margin:20px 0 10px;padding-left:2px;}
-
-/* RESET CONFIRM */
-.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;}
-.confirm-overlay.sh{opacity:1;pointer-events:auto;}
-.confirm-box{background:var(--bg2);border:1px solid var(--bdr2);border-radius:var(--r);padding:24px;max-width:320px;text-align:center;}
-.confirm-box p{font-size:.9rem;margin-bottom:16px;line-height:1.5;}
-.confirm-btns{display:flex;gap:10px;justify-content:center;}
-.confirm-btns button{padding:10px 20px;border-radius:var(--rs);font-size:.82rem;font-weight:600;cursor:pointer;border:none;}
-.confirm-cancel{background:var(--bg3);color:var(--tx);}
-.confirm-danger{background:var(--rd);color:#fff;}
+/* MODAL */
+.modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:200; align-items:flex-end; justify-content:center; }
+.modal-bg.open { display:flex; }
+.modal { background:var(--bg2); border-top:1px solid var(--bdr); border-radius:16px 16px 0 0; width:100%; max-width:500px; max-height:85dvh; overflow-y:auto; padding:20px 20px calc(20px + var(--sb)); }
+.modal h3 { font-family:var(--font-display); font-size:1.1rem; font-weight:600; color:var(--ac); margin-bottom:16px; }
+.modal label { display:block; font-size:.75rem; font-weight:600; color:var(--tx2); text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; margin-top:12px; }
+.modal input, .modal textarea, .modal select { width:100%; background:var(--bg3); border:1px solid var(--bdr); border-radius:var(--rs); color:var(--tx); padding:10px 12px; font-size:.9rem; outline:none; }
+.modal input:focus, .modal textarea:focus, .modal select:focus { border-color:var(--ac); }
+.modal textarea { min-height:80px; resize:vertical; line-height:1.5; }
+.modal select { appearance:none; }
+.modal option { background:var(--bg3); }
+.modal .drill-pick { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; max-height:200px; overflow-y:auto; padding:4px 0; }
+.modal .drill-pick-item { font-size:.75rem; padding:5px 10px; border-radius:14px; border:1px solid var(--bdr); color:var(--tx2); cursor:pointer; transition:all .15s; background:none; }
+.modal .drill-pick-item.sel { background:var(--acg); border-color:var(--ac); color:var(--ac); }
+.modal .tag-row { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+.modal .tag-btn { font-size:.75rem; padding:5px 12px; border-radius:14px; border:1px solid var(--bdr); color:var(--tx2); cursor:pointer; background:none; }
+.modal .tag-btn.sel { background:var(--acg); border-color:var(--ac); color:var(--ac); }
+.modal-actions { display:flex; gap:8px; margin-top:20px; }
+.modal-actions button { flex:1; padding:12px; border-radius:var(--r); font-size:.9rem; font-weight:600; cursor:pointer; border:none; }
+.modal-actions .save { background:var(--ac); color:var(--bg); }
+.modal-actions .cancel { background:var(--card); color:var(--tx2); border:1px solid var(--bdr); }
 </style>
 </head>
 <body>
 
-<!-- AUTH SCREEN -->
+<!-- AUTH -->
 <div id="authScreen">
   <h1>GolfOS</h1>
-  <p>Practice Accountability</p>
-  <button class="g-btn" onclick="doSignIn()">
-    <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-    Sign in with Google
-  </button>
+  <p class="sub">Practice Intelligence</p>
+  <button onclick="signIn()">Sign in with Google</button>
+  <div id="authErr"></div>
 </div>
 
-<!-- MAIN APP -->
-<div id="mainApp">
-  <div class="app">
-    <div class="hdr">
-      <h1>GolfOS</h1>
-      <div class="hdr-r">
-        <div class="sync-dot" id="syncDot"></div>
-        <button class="mode-pill" id="modePill" onclick="toggleMode()">OFF-SEASON</button>
-      </div>
+<!-- APP -->
+<div id="app">
+  <div class="header">
+    <h1>GolfOS</h1>
+    <button class="signout" onclick="signOut()">Sign Out</button>
+  </div>
+
+  <!-- Tab Content -->
+  <div id="tabJournal" class="tab-content act">
+    <div class="focus-section" id="focusSection"></div>
+    <div class="add-row">
+      <button class="add-btn" onclick="openModal('practice')">+ Practice Session</button>
+      <button class="add-btn" onclick="openModal('round')">+ Post-Round Notes</button>
     </div>
+    <div id="calHeader" class="cal-header"></div>
+    <div id="calGrid" class="cal-grid"></div>
+    <div id="dayPanel" class="day-panel"></div>
+  </div>
 
-    <!-- TRACK VIEW -->
-    <div class="view act" id="v-track">
-      <div class="wk-label" id="weekLabel"></div>
-      <div class="streak-bar" id="streakBar"></div>
-
-      <!-- Mobility -->
-      <div class="card mob-card" id="mobCard" onclick="toggleMobility()">
-        <div class="left">
-          <div class="mob-icon" id="mobIcon">🧘</div>
-          <div>
-            <div class="mob-label">Daily Mobility</div>
-            <div class="mob-sub" id="mobSub">T-spine, pecs, lats, wall slides</div>
-          </div>
-        </div>
-        <div class="mob-check" id="mobCheck">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-      </div>
-
-      <!-- Sessions -->
-      <div class="sec-hdr" id="sessHeader">PRACTICE SESSIONS</div>
-      <div class="card" id="sessCard"></div>
-    </div>
-
-    <!-- STATS VIEW -->
-    <div class="view" id="v-stats">
-      <div class="sec-hdr">ALL-TIME TOTALS</div>
-      <div class="card" id="allTimeStats"></div>
-      <div class="sec-hdr">THIS WEEK</div>
-      <div class="card" id="weekStats"></div>
-      <div class="sec-hdr">MOBILITY STREAK</div>
-      <div class="card" id="mobStreak"></div>
-    </div>
-
-    <!-- SETTINGS VIEW -->
-    <div class="view" id="v-settings">
-      <div class="sec-hdr">MODE</div>
-      <div class="card">
-        <div class="sett-item">
-          <div>
-            <div class="sett-label">In-Season Mode</div>
-            <div class="sett-desc">Switch between off-season and in-season tracking</div>
-          </div>
-          <div class="toggle" id="settToggle" onclick="toggleMode()"></div>
-        </div>
-      </div>
-      <div class="sec-hdr">DATA</div>
-      <div class="card">
-        <div class="sett-item">
-          <div>
-            <div class="sett-label">Export Data</div>
-            <div class="sett-desc">Download a backup of all your data</div>
-          </div>
-          <button class="cnt-btn" onclick="expData()" style="width:auto;padding:6px 14px;font-size:.75rem;">Export</button>
-        </div>
-        <div class="sett-item">
-          <div>
-            <div class="sett-label">Reset Week</div>
-            <div class="sett-desc">Clear this week's session counts</div>
-          </div>
-          <button class="cnt-btn" onclick="confirmReset('week')" style="width:auto;padding:6px 14px;font-size:.75rem;border-color:var(--yl);color:var(--yl);">Reset</button>
-        </div>
-      </div>
-      <button class="danger-btn" onclick="confirmReset('all')">Reset All Data</button>
-      <div style="text-align:center;margin-top:20px;">
-        <span style="font-size:.7rem;color:var(--tx3);">GolfOS v2 · Firebase Synced</span>
-      </div>
+  <div id="tabDrills" class="tab-content">
+    <div class="lib-section">
+      <h2>Drill Library</h2>
+      <div id="catTabs" class="cat-tabs"></div>
+      <div id="drillList"></div>
     </div>
   </div>
 
-  <!-- NAV -->
-  <nav class="bnav">
-    <button class="act" onclick="go('track')" id="nav-track">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      Track
-    </button>
-    <button onclick="go('stats')" id="nav-stats">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      Stats
-    </button>
-    <button onclick="go('settings')" id="nav-settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
-      Settings
-    </button>
-  </nav>
-</div>
-
-<!-- TOAST -->
-<div id="tst"></div>
-
-<!-- CONFIRM OVERLAY -->
-<div class="confirm-overlay" id="confirmOverlay">
-  <div class="confirm-box">
-    <p id="confirmMsg"></p>
-    <div class="confirm-btns">
-      <button class="confirm-cancel" onclick="closeConfirm()">Cancel</button>
-      <button class="confirm-danger" id="confirmBtn">Reset</button>
+  <div id="tabBlocks" class="tab-content">
+    <div class="lib-section">
+      <h2>Practice Blocks</h2>
+      <button class="add-btn" style="width:100%;margin-bottom:12px;" onclick="openModal('block')">+ New Practice Block</button>
+      <div id="blockList"></div>
     </div>
   </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="act" onclick="switchTab('Journal',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+      Journal
+    </button>
+    <button onclick="switchTab('Drills',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4m10-10h-4M6 12H2m15.07-7.07-2.83 2.83M9.76 14.24l-2.83 2.83m0-10.14 2.83 2.83m4.48 4.48 2.83 2.83"/></svg>
+      Drills
+    </button>
+    <button onclick="switchTab('Blocks',this)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Blocks
+    </button>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalContent"></div>
 </div>
 
 <script>
-// ===== FIREBASE CONFIG =====
+// ── Firebase Config ──
 const firebaseConfig = {
-  apiKey: "AIzaSyBl_UgrA0Y15vZ0HfhQr0aKs542RNZu0rI",
+  apiKey: "AIzaSyBL_UgrA0Y15vZOHfhQr0aKs542RNZu0rI",
   authDomain: "liftos-76b82.firebaseapp.com",
   databaseURL: "https://liftos-76b82-default-rtdb.firebaseio.com",
   projectId: "liftos-76b82",
-  storageBucket: "liftos-76b82.firebasestorage.app",
-  messagingSenderId: "533099186089",
-  appId: "1:533099186089:web:62af010ca789d2c56f66b8",
-  measurementId: "G-CVVK8HQT19"
+  storageBucket: "liftos-76b82.appspot.com",
+  messagingSenderId: "842501722711",
+  appId: "1:842501722711:web:YOUR_APP_ID"
 };
-
-const FB_PATH = 'golfos2';
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.database();
+let uid = null;
+let DATA = { entries: {}, blocks: {}, focus: '', customDrills: {} };
 let dbRef = null;
-let syncReady = false;
-let svTimer = null;
 
-// ===== DATA MODEL =====
-const OFF_SESSIONS = [
-  { id:'sim', name:'Simulator Session', icon:'🖥️' },
-  { id:'chip30', name:'Chip Practice (30 shots)', icon:'⛳' },
-  { id:'putt_mirror', name:'Putting w/ Mirror & Alignment (25)', icon:'🪞' },
-  { id:'putt_free', name:'Putting Free (25)', icon:'🏌️' }
-];
-
-const IN_SESSIONS = [
-  { id:'rounds9', name:'Rounds (9-hole units)', icon:'🏌️' },
-  { id:'driver', name:'Driver', icon:'🔴' },
-  { id:'hyb_fw', name:'Hybrid & Fairway Woods', icon:'🟠' },
-  { id:'long_mid', name:'Long & Mid Irons', icon:'🟡' },
-  { id:'full_wedge', name:'Short Irons & Full Wedges', icon:'🟢' },
-  { id:'wedge_30_90', name:'30-90 Yard Wedges', icon:'🔵' },
-  { id:'short_game', name:'Short Game', icon:'🟣' },
-  { id:'putting', name:'Putting', icon:'⚪' }
-];
-
-function getWeekId(d) {
-  const dt = d || new Date();
-  const mon = new Date(dt);
-  const day = mon.getDay();
-  const diff = mon.getDate() - day + (day === 0 ? -6 : 1);
-  mon.setDate(diff);
-  mon.setHours(0,0,0,0);
-  return mon.toISOString().split('T')[0];
-}
-
-function getTodayId() {
-  return new Date().toISOString().split('T')[0];
-}
-
-function getDayOfWeek() {
-  const d = new Date().getDay();
-  return d === 0 ? 6 : d - 1; // Mon=0 ... Sun=6
-}
-
-function defs() {
-  return {
-    mode: 'off', // 'off' or 'in'
-    weeks: {},
-    allTime: {},
-    mobilityDays: {},
-    mobilityStreak: 0,
-    bestStreak: 0
-  };
-}
-
-let D = defs();
-
-function ld() {
-  try { const s = JSON.parse(localStorage.getItem('golfos2')); if (s && s.mode) return s; } catch {}
-  return defs();
-}
-
-function sv() {
-  localStorage.setItem('golfos2', JSON.stringify(D));
-  if (dbRef && syncReady) {
-    clearTimeout(svTimer);
-    svTimer = setTimeout(() => { dbRef.set(D).catch(e => console.error('Sync err:', e)); }, 400);
-  }
-}
-
-function ensureWeek() {
-  const wk = getWeekId();
-  if (!D.weeks) D.weeks = {};
-  if (!D.weeks[wk]) {
-    D.weeks[wk] = { sessions: {}, mobility: {} };
-  }
-  if (!D.weeks[wk].sessions) D.weeks[wk].sessions = {};
-  if (!D.weeks[wk].mobility) D.weeks[wk].mobility = {};
-}
-
-function getSessionList() {
-  return D.mode === 'in' ? IN_SESSIONS : OFF_SESSIONS;
-}
-
-function getCount(sessId) {
-  const wk = getWeekId();
-  ensureWeek();
-  return D.weeks[wk].sessions[sessId] || 0;
-}
-
-function getAllTime(sessId) {
-  if (!D.allTime) D.allTime = {};
-  return D.allTime[sessId] || 0;
-}
-
-// ===== AUTH =====
-function doSignIn() {
-  const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  if (isMobile) {
-    auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+// ── Auth ──
+function signIn() {
+  const provider = new firebase.auth.GoogleAuthProvider();
+  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+    auth.signInWithRedirect(provider);
   } else {
-    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e => {
-      if (e.code === 'auth/popup-blocked') {
-        auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
-      }
+    auth.signInWithPopup(provider).catch(e => {
+      document.getElementById('authErr').textContent = e.message;
     });
   }
 }
-
+auth.getRedirectResult().catch(e => {
+  if (e.code) document.getElementById('authErr').textContent = e.message;
+});
+function signOut() { auth.signOut(); }
 auth.onAuthStateChanged(user => {
   if (user) {
-    dbRef = db.ref('users/' + user.uid + '/' + FB_PATH);
-    dbRef.once('value').then(snap => {
-      const remote = snap.val();
-      if (remote && remote.mode) {
-        D = remote;
-      } else {
-        D = ld();
-      }
-      syncReady = true;
-      document.getElementById('syncDot').classList.add('on');
-      document.getElementById('authScreen').style.display = 'none';
-      document.getElementById('mainApp').style.display = 'block';
-      render();
-    });
+    uid = user.uid;
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    dbRef = db.ref('golfos/' + uid);
     dbRef.on('value', snap => {
-      if (!syncReady) return;
-      const remote = snap.val();
-      if (remote && remote.mode) {
-        D = remote;
-        render();
+      const d = snap.val();
+      if (d) {
+        DATA.entries = d.entries || {};
+        DATA.blocks = d.blocks || {};
+        DATA.focus = d.focus || '';
+        DATA.customDrills = d.customDrills || {};
       }
+      renderAll();
     });
   } else {
+    uid = null;
     document.getElementById('authScreen').style.display = 'flex';
-    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('app').style.display = 'none';
+    if (dbRef) dbRef.off();
   }
 });
 
-// ===== NAVIGATION =====
-let curView = 'track';
-
-function go(v) {
-  curView = v;
-  document.querySelectorAll('.view').forEach(el => el.classList.remove('act'));
-  document.getElementById('v-' + v).classList.add('act');
-  document.querySelectorAll('.bnav button').forEach(b => b.classList.remove('act'));
-  document.getElementById('nav-' + v).classList.add('act');
-  render();
+function save() {
+  if (!dbRef) return;
+  dbRef.set(DATA);
 }
 
-// ===== RENDER =====
-function render() {
-  renderMode();
-  if (curView === 'track') renderTrack();
-  else if (curView === 'stats') renderStats();
-  else if (curView === 'settings') renderSettings();
+// ── Drill Library (Built-in) ──
+const DRILLS = [
+  // Full Swing
+  { id:'fs1', cat:'full_swing', name:'Tee Behind Ball', principle:'Path awareness — inside-out delivery', desc:'Tee placed 1.5–2 feet behind the ball on the target line. An outside-in path catches it. Reinforces inside-out delivery without thinking about club positions.' },
+  { id:'fs2', cat:'full_swing', name:'Fleetwood Yoga Block', principle:'Path gate — forces inside approach', desc:'Block placed just outside the ball at impact. Forces the club to approach from inside. Pairs with Tee Behind Ball.' },
+  { id:'fs3', cat:'full_swing', name:'Underhand Toss to Target', principle:'Foundational throw-to-target feel', desc:'No club. Trail hand tosses a ball underhand toward the target. Feel the weight shift, arm swing, release. Then replicate with a club. Shawn\'s foundational drill.' },
+  { id:'fs4', cat:'full_swing', name:'Step-and-Throw', principle:'Momentum transfer through the feet', desc:'Hold club at mid-shaft, step toward target with lead foot, swing like a baseball bat at belt height. Gradually lower the plane. Keeps the swing athletic and target-driven.' },
+  { id:'fs5', cat:'full_swing', name:'Eyes-Closed Swings', principle:'Trust proprioception, eliminate ball fixation', desc:'Hit balls (start with wedges) with eyes closed after a clear look at the target. Breaks the "hit" impulse and restores the "swing through" feel.' },
+  { id:'fs6', cat:'full_swing', name:'Feet-Together Full Swings', principle:'Balance and gravity-driven swing test', desc:'Feet touching, full swing with a 7-iron. Strips out lower body manipulation. If you fall over, you\'re steering.' },
+  { id:'fs7', cat:'full_swing', name:'One-Arm Trail Hand Swings', principle:'Underhand throwing motion — downswing engine', desc:'Swing a wedge with trail hand only. Develops the underhand throwing motion. Should feel like skipping a stone.' },
+  { id:'fs8', cat:'full_swing', name:'Towel Under Trail Arm', principle:'Connection through task, not position', desc:'Headcover tucked under trail armpit, hit half-to-three-quarter shots. The task (don\'t drop it) organizes the motion naturally.' },
+  // Pitching
+  { id:'pi1', cat:'pitch', name:'Landing Spot Focus', principle:'Target dictates the motion', desc:'Pick an intermediate target where you want the ball to land. All attention on that spot, none on mechanics. Let the body calibrate swing length and speed to the task.' },
+  { id:'pi2', cat:'pitch', name:'Clock-Face Distance Ladder', principle:'Feel-based distance calibration', desc:'9 o\'clock, 10:30, full — three swing lengths, one wedge. Hit five balls at each. Map carry distances to your 52°, 56°, 60°.' },
+  { id:'pi3', cat:'pitch', name:'Trajectory Ladder', principle:'Versatility through task variation', desc:'Hit the same 50-yard target with 60°, 56°, 52°. The body naturally adjusts ball position, face angle, and swing speed. Builds versatility without mechanical thought.' },
+  { id:'pi4', cat:'pitch', name:'Trail Hand Underhand Pitch', principle:'Pitching is a refined throw', desc:'No club — toss balls underhand to a target 30–40 yards out. Then replicate the feel with the 60° or 56°.' },
+  // Chipping
+  { id:'ch1', cat:'chip', name:'Putting Stroke Chip', principle:'Remove the hit impulse', desc:'Use your putting grip and stroke with a 52° or 8-iron from just off the green. The task: roll it like a putt. Great for tight lies.' },
+  { id:'ch2', cat:'chip', name:'One-Club Around the Green', principle:'Creativity and task-focus over formulas', desc:'Take one wedge (56°) and play to 5 different pins from 5 different lies. Vary trajectory by feel — bump, standard, lob — all with the same club.' },
+  { id:'ch3', cat:'chip', name:'Trail Hand Only Chips', principle:'Soft underhand feel development', desc:'Chip with trail hand only using the 60°. Develops soft feel. Exposes flipping or scooping immediately.' },
+  { id:'ch4', cat:'chip', name:'Worst-Lie Drill', principle:'Trust the method under pressure', desc:'Intentionally place balls in bad lies — tight, downhill, bare dirt, deep rough. Pick a landing spot and commit. The swing doesn\'t change, only the task assessment changes.' },
+  // Putting
+  { id:'pu1', cat:'putt', name:'Tiger One-Arm Gate Drill', principle:'Face awareness and path stability', desc:'Tees set just wider than the putter head, stroke with one arm at a time. Trains face awareness and path through a task constraint.' },
+  { id:'pu2', cat:'putt', name:'Eyes on Target Putting', principle:'Target-driven stroke, eliminate hit impulse', desc:'Look at the hole (not the ball) and stroke. Promotes a flowing stroke toward the target. Mirrors full swing philosophy.' },
+  { id:'pu3', cat:'putt', name:'3-Foot Circle Drill', principle:'Confidence in the make-zone', desc:'8 balls in a circle around the hole at 3 feet. Make them all. Miss one, start over. Builds confidence and pressure on routine.' },
+  { id:'pu4', cat:'putt', name:'Lag Putting — Distance Only', principle:'Speed calibration by feel', desc:'Putt to a fringe edge or towel from 30, 40, 50 feet. Ignore the hole. The task is distance control — the dominant variable on long putts.' },
+  { id:'pu5', cat:'putt', name:'6-Foot Gate Drill', principle:'Task constraint organizes the stroke', desc:'Two tees slightly wider than the ball, 6 feet from the hole. Roll through the gate. The body organizes the stroke to accomplish the task.' },
+  { id:'pu6', cat:'putt', name:'One-Ball on Course', principle:'Commitment and simulated pressure', desc:'During practice rounds, putt with one ball only. No do-overs. Forces commitment to read and speed choice.' },
+  // Bunker
+  { id:'bu1', cat:'bunker', name:'Line in the Sand', principle:'Entry point consistency', desc:'Draw a line in the sand, no ball. Splash the sand, entering behind the line and exiting in front. Task: move the sand to the green. Add ball once consistent.' },
+  { id:'bu2', cat:'bunker', name:'Credit Card Drill', principle:'Consistent divot size through task', desc:'Place a ball on a drawn rectangle in the sand. Task: extract the entire rectangle of sand. Teaches consistent divot without thinking "how far behind."' },
+  { id:'bu3', cat:'bunker', name:'Fried Egg Progression', principle:'Let the task teach the adjustment', desc:'Bury a ball progressively deeper. For each lie, pick a landing spot and commit. The swing instinct adjusts naturally.' },
+  // Mental
+  { id:'me1', cat:'mental', name:'Commit-or-Step-Off', principle:'Never hit an uncommitted shot', desc:'On every shot in practice, full pre-shot routine. Any doubt at address = step off and restart. Bridges range and course.' },
+  { id:'me2', cat:'mental', name:'Visualization Hold', principle:'Body responds to a clear picture', desc:'Before each shot, close eyes and see the ball flight — trajectory, shape, landing, roll. Hold 2–3 seconds, open eyes, go.' },
+];
+
+const CATEGORIES = [
+  { id:'all', label:'All' },
+  { id:'full_swing', label:'Full Swing' },
+  { id:'pitch', label:'Pitch' },
+  { id:'chip', label:'Chip' },
+  { id:'putt', label:'Putt' },
+  { id:'bunker', label:'Bunker' },
+  { id:'mental', label:'Mental' },
+];
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+// ── State ──
+let curTab = 'Journal';
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let selectedDate = todayStr();
+let activeCat = 'all';
+let expandedDrill = null;
+
+function todayStr() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function dateStr(y,m,d) { return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function formatDate(s) { const [y,m,d] = s.split('-'); return `${MONTHS[parseInt(m)-1]} ${parseInt(d)}, ${y}`; }
+
+function getAllDrills() {
+  const custom = Object.values(DATA.customDrills || {});
+  return [...DRILLS, ...custom];
+}
+function getDrillById(id) { return getAllDrills().find(d => d.id === id); }
+
+// ── Tabs ──
+function switchTab(name, btn) {
+  curTab = name;
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('act'));
+  document.querySelectorAll('.tab-bar button').forEach(b => b.classList.remove('act'));
+  document.getElementById('tab'+name).classList.add('act');
+  if (btn) btn.classList.add('act');
+  renderAll();
 }
 
-function renderMode() {
-  const pill = document.getElementById('modePill');
-  const toggle = document.getElementById('settToggle');
-  if (D.mode === 'in') {
-    pill.textContent = 'IN-SEASON';
-    pill.classList.add('in');
-    if (toggle) toggle.classList.add('on');
+// ── Render ──
+function renderAll() {
+  renderFocus();
+  renderCalendar();
+  renderDayPanel();
+  renderDrills();
+  renderBlocks();
+}
+
+function renderFocus() {
+  const el = document.getElementById('focusSection');
+  el.innerHTML = `
+    <div class="focus-card">
+      <button class="edit-focus" onclick="openModal('focus')">edit</button>
+      <h3>Current Focus</h3>
+      <div class="focus-items">${DATA.focus ? DATA.focus.replace(/\n/g,'<br>') : '<span style="color:var(--tx3);font-style:italic">Tap edit to set your current priorities…</span>'}</div>
+    </div>`;
+}
+
+function renderCalendar() {
+  const hdr = document.getElementById('calHeader');
+  hdr.innerHTML = `
+    <button onclick="navMonth(-1)">‹</button>
+    <span class="month">${MONTHS[calMonth]} ${calYear}</span>
+    <button onclick="navMonth(1)">›</button>`;
+
+  const grid = document.getElementById('calGrid');
+  let html = DAYS.map(d => `<div class="cal-day-label">${d}</div>`).join('');
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+  const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+  const today = todayStr();
+
+  // Prev month padding
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const d = daysInPrev - i;
+    const pm = calMonth === 0 ? 11 : calMonth - 1;
+    const py = calMonth === 0 ? calYear - 1 : calYear;
+    const ds = dateStr(py, pm, d);
+    html += `<div class="cal-day other-month" onclick="selectDate('${ds}')">${d}</div>`;
+  }
+
+  // Current month
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = dateStr(calYear, calMonth, d);
+    const isToday = ds === today;
+    const isSelected = ds === selectedDate;
+    const entries = getEntriesForDate(ds);
+    const hasEntry = entries.length > 0;
+    let cls = 'cal-day';
+    if (isToday) cls += ' today';
+    if (isSelected) cls += ' selected';
+    if (hasEntry && !isSelected) cls += ' has-entry';
+    let dots = '';
+    if (hasEntry) {
+      const types = [...new Set(entries.map(e => e.type))];
+      dots = '<div class="dots">' + types.map(t => `<span style="background:${t==='practice'?'var(--gn)':'var(--bl)'}"></span>`).join('') + '</div>';
+    }
+    html += `<div class="${cls}" onclick="selectDate('${ds}')">${d}${dots}</div>`;
+  }
+
+  // Next month padding
+  const totalCells = firstDay + daysInMonth;
+  const remaining = (7 - (totalCells % 7)) % 7;
+  for (let d = 1; d <= remaining; d++) {
+    const nm = calMonth === 11 ? 0 : calMonth + 1;
+    const ny = calMonth === 11 ? calYear + 1 : calYear;
+    const ds = dateStr(ny, nm, d);
+    html += `<div class="cal-day other-month" onclick="selectDate('${ds}')">${d}</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function getEntriesForDate(ds) {
+  return Object.entries(DATA.entries || {})
+    .filter(([k,v]) => v.date === ds)
+    .map(([k,v]) => ({...v, id:k}))
+    .sort((a,b) => (b.ts||0) - (a.ts||0));
+}
+
+function renderDayPanel() {
+  const el = document.getElementById('dayPanel');
+  const entries = getEntriesForDate(selectedDate);
+  let html = `<div class="date-title">${formatDate(selectedDate)}</div>`;
+  if (entries.length === 0) {
+    html += `<div class="empty">No entries for this day. Tap + above to log a session.</div>`;
   } else {
-    pill.textContent = 'OFF-SEASON';
-    pill.classList.remove('in');
-    if (toggle) toggle.classList.remove('on');
+    entries.forEach(e => {
+      const drillTags = (e.drills || []).map(did => {
+        const dr = getDrillById(did);
+        return dr ? `<span class="drill-tag">${dr.name}</span>` : '';
+      }).join('');
+
+      let metaParts = [];
+      if (e.sessionType) metaParts.push(e.sessionType);
+      if (e.course) metaParts.push(e.course);
+      if (e.score) metaParts.push('Score: ' + e.score);
+      if (e.blockName) metaParts.push('Block: ' + e.blockName);
+
+      html += `
+        <div class="entry-card">
+          <button class="delete-btn" onclick="deleteEntry('${e.id}')">✕</button>
+          <span class="entry-type ${e.type}">${e.type === 'practice' ? 'Practice' : 'Round'}</span>
+          ${metaParts.length ? `<div class="entry-meta">${metaParts.join(' · ')}</div>` : ''}
+          ${drillTags ? `<div class="entry-drills">${drillTags}</div>` : ''}
+          ${e.notes ? `<div class="entry-notes">${e.notes.replace(/\n/g,'<br>')}</div>` : ''}
+          ${e.worked ? `<div class="entry-notes" style="margin-top:6px;color:var(--gn)"><strong style="color:var(--gn)">Worked:</strong> ${e.worked.replace(/\n/g,'<br>')}</div>` : ''}
+          ${e.decisions ? `<div class="entry-notes" style="margin-top:4px;color:var(--ac)"><strong style="color:var(--ac)">Decisions:</strong> ${e.decisions.replace(/\n/g,'<br>')}</div>` : ''}
+          ${e.execution ? `<div class="entry-notes" style="margin-top:4px;color:var(--rd)"><strong style="color:var(--rd)">Execution:</strong> ${e.execution.replace(/\n/g,'<br>')}</div>` : ''}
+        </div>`;
+    });
   }
+  el.innerHTML = html;
 }
 
-function renderTrack() {
-  ensureWeek();
-  const wk = getWeekId();
-  const today = getTodayId();
-  const dayIdx = getDayOfWeek();
+function renderDrills() {
+  const tabsEl = document.getElementById('catTabs');
+  tabsEl.innerHTML = CATEGORIES.map(c =>
+    `<button class="cat-tab ${c.id===activeCat?'act':''}" onclick="setCat('${c.id}')">${c.label}</button>`
+  ).join('');
 
-  // Week label
-  const wkDate = new Date(wk + 'T00:00:00');
-  const endDate = new Date(wkDate);
-  endDate.setDate(endDate.getDate() + 6);
-  const fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  document.getElementById('weekLabel').textContent = `Week of ${fmt(wkDate)} – ${fmt(endDate)}`;
+  const listEl = document.getElementById('drillList');
+  const allDrills = getAllDrills();
+  const filtered = activeCat === 'all' ? allDrills : allDrills.filter(d => d.cat === activeCat);
+  listEl.innerHTML = filtered.map(d => `
+    <div class="drill-card ${expandedDrill===d.id?'expanded':''}" onclick="toggleDrill('${d.id}')">
+      <h4>${d.name}</h4>
+      <div class="drill-principle">${d.principle}</div>
+      <div class="drill-desc">${d.desc}</div>
+    </div>
+  `).join('');
+}
 
-  // Streak bar (7 days, Mon-Sun)
-  const days = ['M','T','W','T','F','S','S'];
-  let streakHtml = '';
-  for (let i = 0; i < 7; i++) {
-    const dd = new Date(wkDate);
-    dd.setDate(dd.getDate() + i);
-    const dId = dd.toISOString().split('T')[0];
-    const done = D.weeks[wk]?.mobility?.[dId] || false;
-    const isToday = dId === today;
-    streakHtml += `<div class="streak-dot${done ? ' done' : ''}${isToday ? ' today' : ''}">${days[i]}</div>`;
+function renderBlocks() {
+  const el = document.getElementById('blockList');
+  const blocks = Object.entries(DATA.blocks || {});
+  if (blocks.length === 0) {
+    el.innerHTML = `<div style="color:var(--tx3);text-align:center;padding:20px;font-style:italic;">No practice blocks yet. Build one from the drill catalog.</div>`;
+    return;
   }
-  document.getElementById('streakBar').innerHTML = streakHtml;
-
-  // Mobility
-  const mobDone = D.weeks[wk]?.mobility?.[today] || false;
-  document.getElementById('mobIcon').classList.toggle('done', mobDone);
-  document.getElementById('mobCheck').classList.toggle('done', mobDone);
-  document.getElementById('mobSub').textContent = mobDone ? 'Completed today ✓' : 'T-spine, pecs, lats, wall slides';
-
-  // Sessions
-  const sessions = getSessionList();
-  document.getElementById('sessHeader').textContent = D.mode === 'in' ? 'IN-SEASON SESSIONS' : 'OFF-SEASON SESSIONS';
-
-  let sessHtml = '';
-  sessions.forEach(s => {
-    const cnt = getCount(s.id);
-    const total = getAllTime(s.id);
-    sessHtml += `
-      <div class="sess-item">
-        <div class="sess-info">
-          <div class="sess-name">${s.icon} ${s.name}</div>
-          <div class="sess-count">This week: ${cnt} · All-time: ${total}</div>
-        </div>
-        <div class="sess-btns">
-          <button class="cnt-btn" onclick="decSess('${s.id}')">−</button>
-          <span class="cnt-val">${cnt}</span>
-          <button class="cnt-btn" onclick="incSess('${s.id}')">+</button>
+  el.innerHTML = blocks.map(([id, b]) => {
+    const drillTags = (b.drills || []).map(did => {
+      const dr = getDrillById(did);
+      return dr ? `<span class="drill-tag">${dr.name}</span>` : '';
+    }).join('');
+    return `
+      <div class="block-card">
+        <h4>${b.name}</h4>
+        ${b.description ? `<div style="color:var(--tx2);font-size:.8rem;margin-top:2px;">${b.description}</div>` : ''}
+        <div class="block-drills">${drillTags}</div>
+        <div class="block-actions">
+          <button onclick="logBlock('${id}')">Log Session</button>
+          <button onclick="editBlock('${id}')">Edit</button>
+          <button onclick="deleteBlock('${id}')">Delete</button>
         </div>
       </div>`;
-  });
-  document.getElementById('sessCard').innerHTML = sessHtml;
+  }).join('');
 }
 
-function renderStats() {
-  // All-time
-  const allSessions = [...OFF_SESSIONS, ...IN_SESSIONS];
-  const seen = new Set();
-  let atHtml = '';
-  allSessions.forEach(s => {
-    if (seen.has(s.id)) return;
-    seen.add(s.id);
-    const total = getAllTime(s.id);
-    if (total > 0) {
-      atHtml += `<div class="stat-row"><span class="stat-label">${s.icon} ${s.name}</span><span class="stat-val">${total}</span></div>`;
-    }
-  });
-  if (!atHtml) atHtml = '<div style="text-align:center;padding:12px;color:var(--tx3);font-size:.82rem;">No sessions logged yet</div>';
-  document.getElementById('allTimeStats').innerHTML = atHtml;
+// ── Actions ──
+function navMonth(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  renderCalendar();
+}
 
-  // This week
-  ensureWeek();
-  const wk = getWeekId();
-  const sessions = getSessionList();
-  let wkHtml = '';
-  let wkTotal = 0;
-  sessions.forEach(s => {
-    const cnt = getCount(s.id);
-    if (cnt > 0) {
-      wkHtml += `<div class="stat-row"><span class="stat-label">${s.icon} ${s.name}</span><span class="stat-val">${cnt}</span></div>`;
-      wkTotal += cnt;
-    }
-  });
-  // Mobility count this week
-  const mobCount = Object.values(D.weeks[wk]?.mobility || {}).filter(Boolean).length;
-  wkHtml += `<div class="stat-row"><span class="stat-label">🧘 Mobility Days</span><span class="stat-val">${mobCount}/7</span></div>`;
-  if (wkTotal === 0 && mobCount === 0) {
-    wkHtml = '<div style="text-align:center;padding:12px;color:var(--tx3);font-size:.82rem;">Nothing tracked this week yet</div>';
+function selectDate(ds) {
+  selectedDate = ds;
+  const [y,m] = ds.split('-').map(Number);
+  if (m-1 !== calMonth || y !== calYear) {
+    calMonth = m - 1;
+    calYear = y;
   }
-  document.getElementById('weekStats').innerHTML = wkHtml;
-
-  // Mobility streak
-  const streak = calcStreak();
-  document.getElementById('mobStreak').innerHTML = `
-    <div class="stat-row"><span class="stat-label">Current Streak</span><span class="stat-val" style="color:var(--ac);">${streak} day${streak !== 1 ? 's' : ''}</span></div>
-    <div class="stat-row"><span class="stat-label">Best Streak</span><span class="stat-val">${D.bestStreak || 0} day${(D.bestStreak||0) !== 1 ? 's' : ''}</span></div>
-    <div class="stat-row"><span class="stat-label">Total Mobility Days</span><span class="stat-val">${countTotalMobility()}</span></div>`;
+  renderCalendar();
+  renderDayPanel();
 }
 
-function renderSettings() {
-  renderMode();
+function setCat(c) { activeCat = c; renderDrills(); }
+function toggleDrill(id) { expandedDrill = expandedDrill === id ? null : id; renderDrills(); }
+
+function deleteEntry(id) {
+  if (!confirm('Delete this entry?')) return;
+  delete DATA.entries[id];
+  save();
+}
+function deleteBlock(id) {
+  if (!confirm('Delete this block?')) return;
+  delete DATA.blocks[id];
+  save();
 }
 
-// ===== ACTIONS =====
-function toggleMobility() {
-  ensureWeek();
-  const wk = getWeekId();
-  const today = getTodayId();
-  const cur = D.weeks[wk].mobility[today] || false;
-  D.weeks[wk].mobility[today] = !cur;
-  // Update streak
-  const streak = calcStreak();
-  D.mobilityStreak = streak;
-  if (streak > (D.bestStreak || 0)) D.bestStreak = streak;
-  sv();
-  render();
-  if (!cur) toast('Mobility logged ✓');
+function logBlock(blockId) {
+  const b = DATA.blocks[blockId];
+  if (!b) return;
+  openModal('practice', { blockId, blockName: b.name, drills: b.drills || [] });
 }
 
-function incSess(id) {
-  ensureWeek();
-  const wk = getWeekId();
-  if (!D.weeks[wk].sessions[id]) D.weeks[wk].sessions[id] = 0;
-  D.weeks[wk].sessions[id]++;
-  if (!D.allTime) D.allTime = {};
-  if (!D.allTime[id]) D.allTime[id] = 0;
-  D.allTime[id]++;
-  sv();
-  render();
-}
+// ── Modal ──
+let modalState = {};
 
-function decSess(id) {
-  ensureWeek();
-  const wk = getWeekId();
-  const cur = D.weeks[wk].sessions[id] || 0;
-  if (cur <= 0) return;
-  D.weeks[wk].sessions[id]--;
-  if (!D.allTime) D.allTime = {};
-  if (D.allTime[id] > 0) D.allTime[id]--;
-  sv();
-  render();
-}
+function openModal(type, prefill) {
+  modalState = { type, prefill: prefill || {} };
+  const el = document.getElementById('modalContent');
+  const bg = document.getElementById('modalBg');
 
-function toggleMode() {
-  D.mode = D.mode === 'in' ? 'off' : 'in';
-  sv();
-  render();
-  toast(D.mode === 'in' ? 'In-Season Mode' : 'Off-Season Mode');
-}
-
-// ===== STREAK CALC =====
-function calcStreak() {
-  let streak = 0;
-  const today = new Date();
-  today.setHours(0,0,0,0);
-  
-  for (let i = 0; i < 365; i++) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    const dId = d.toISOString().split('T')[0];
-    const wkId = getWeekId(d);
-    
-    if (D.weeks?.[wkId]?.mobility?.[dId]) {
-      streak++;
-    } else {
-      // If it's today and not checked yet, don't break streak
-      if (i === 0) continue;
-      break;
-    }
+  if (type === 'practice') {
+    const allDrills = getAllDrills();
+    const preselected = (prefill && prefill.drills) || [];
+    el.innerHTML = `
+      <h3>Log Practice Session</h3>
+      <label>Date</label>
+      <input type="date" id="mDate" value="${selectedDate}">
+      <label>Session Type</label>
+      <div class="tag-row" id="mSessionType">
+        ${['Range','Short Game','Putting','Sim','Bunker','Mixed'].map(t =>
+          `<button class="tag-btn" onclick="toggleTag(this)">${t}</button>`
+        ).join('')}
+      </div>
+      ${prefill && prefill.blockName ? `<div style="margin-top:8px;font-size:.8rem;color:var(--ac);">Block: ${prefill.blockName}</div>` : ''}
+      <label>Drills Used</label>
+      <div class="drill-pick" id="mDrills">
+        ${allDrills.map(d => `<button class="drill-pick-item ${preselected.includes(d.id)?'sel':''}" data-id="${d.id}" onclick="togglePick(this)">${d.name}</button>`).join('')}
+      </div>
+      <label>Notes</label>
+      <textarea id="mNotes" placeholder="What did you work on? What clicked? What felt off?"></textarea>
+      <div class="modal-actions">
+        <button class="cancel" onclick="closeModal()">Cancel</button>
+        <button class="save" onclick="savePractice()">Save</button>
+      </div>`;
+  } else if (type === 'round') {
+    el.innerHTML = `
+      <h3>Post-Round Notes</h3>
+      <label>Date</label>
+      <input type="date" id="mDate" value="${selectedDate}">
+      <label>Course</label>
+      <input type="text" id="mCourse" placeholder="e.g. St-Lambert, La Seigneurie">
+      <label>Score (optional)</label>
+      <input type="text" id="mScore" placeholder="e.g. 38 (9 holes)">
+      <label>What Worked</label>
+      <textarea id="mWorked" placeholder="Shots, clubs, decisions that were dialed…"></textarea>
+      <label>Decision Errors</label>
+      <textarea id="mDecisions" placeholder="Wrong club choice, bad strategy, forced shots…"></textarea>
+      <label>Execution Errors</label>
+      <textarea id="mExecution" placeholder="Pulled iron, chunked chip, three-putted…"></textarea>
+      <label>General Notes</label>
+      <textarea id="mNotes" placeholder="Conditions, mindset, anything else…"></textarea>
+      <div class="modal-actions">
+        <button class="cancel" onclick="closeModal()">Cancel</button>
+        <button class="save" onclick="saveRound()">Save</button>
+      </div>`;
+  } else if (type === 'block') {
+    const allDrills = getAllDrills();
+    const editing = prefill && prefill.editId;
+    const existing = editing ? DATA.blocks[prefill.editId] : null;
+    el.innerHTML = `
+      <h3>${editing ? 'Edit' : 'New'} Practice Block</h3>
+      <label>Block Name</label>
+      <input type="text" id="mBlockName" value="${existing ? existing.name : ''}" placeholder="e.g. Pre-Season Path Work">
+      <label>Description (optional)</label>
+      <input type="text" id="mBlockDesc" value="${existing ? (existing.description||'') : ''}" placeholder="Short description of the focus">
+      <label>Select Drills</label>
+      <div class="drill-pick" id="mBlockDrills">
+        ${allDrills.map(d => `<button class="drill-pick-item ${existing && (existing.drills||[]).includes(d.id)?'sel':''}" data-id="${d.id}" onclick="togglePick(this)">${d.name}</button>`).join('')}
+      </div>
+      <div class="modal-actions">
+        <button class="cancel" onclick="closeModal()">Cancel</button>
+        <button class="save" onclick="saveBlock('${editing||''}')">${editing?'Update':'Create'}</button>
+      </div>`;
+  } else if (type === 'focus') {
+    el.innerHTML = `
+      <h3>Edit Focus</h3>
+      <label>Current Priorities (1–3 lines)</label>
+      <textarea id="mFocus" style="min-height:120px">${DATA.focus || ''}</textarea>
+      <div class="modal-actions">
+        <button class="cancel" onclick="closeModal()">Cancel</button>
+        <button class="save" onclick="saveFocus()">Save</button>
+      </div>`;
   }
-  return streak;
+  bg.classList.add('open');
 }
 
-function countTotalMobility() {
-  let count = 0;
-  if (!D.weeks) return 0;
-  Object.values(D.weeks).forEach(wk => {
-    if (wk.mobility) {
-      count += Object.values(wk.mobility).filter(Boolean).length;
-    }
-  });
-  return count;
+function closeModal() {
+  document.getElementById('modalBg').classList.remove('open');
+  modalState = {};
 }
 
-// ===== RESET =====
-let pendingReset = null;
+function toggleTag(btn) {
+  btn.parentElement.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+function togglePick(btn) { btn.classList.toggle('sel'); }
 
-function confirmReset(type) {
-  pendingReset = type;
-  const msg = type === 'all'
-    ? 'Reset all data? This cannot be undone.'
-    : 'Reset this week\'s session counts?';
-  document.getElementById('confirmMsg').textContent = msg;
-  document.getElementById('confirmBtn').onclick = doReset;
-  document.getElementById('confirmOverlay').classList.add('sh');
+function savePractice() {
+  const date = document.getElementById('mDate').value;
+  const typeBtn = document.querySelector('#mSessionType .tag-btn.sel');
+  const sessionType = typeBtn ? typeBtn.textContent : '';
+  const drills = [...document.querySelectorAll('#mDrills .drill-pick-item.sel')].map(b => b.dataset.id);
+  const notes = document.getElementById('mNotes').value.trim();
+  const id = 'p_' + Date.now();
+  if (!DATA.entries) DATA.entries = {};
+  DATA.entries[id] = {
+    type: 'practice', date, sessionType, drills, notes,
+    blockName: (modalState.prefill && modalState.prefill.blockName) || '',
+    ts: Date.now()
+  };
+  selectedDate = date;
+  save();
+  closeModal();
 }
 
-function closeConfirm() {
-  document.getElementById('confirmOverlay').classList.remove('sh');
-  pendingReset = null;
+function saveRound() {
+  const date = document.getElementById('mDate').value;
+  const course = document.getElementById('mCourse').value.trim();
+  const score = document.getElementById('mScore').value.trim();
+  const worked = document.getElementById('mWorked').value.trim();
+  const decisions = document.getElementById('mDecisions').value.trim();
+  const execution = document.getElementById('mExecution').value.trim();
+  const notes = document.getElementById('mNotes').value.trim();
+  const id = 'r_' + Date.now();
+  if (!DATA.entries) DATA.entries = {};
+  DATA.entries[id] = {
+    type: 'round', date, course, score, worked, decisions, execution, notes,
+    ts: Date.now()
+  };
+  selectedDate = date;
+  save();
+  closeModal();
 }
 
-function doReset() {
-  if (pendingReset === 'all') {
-    D = defs();
-    sv();
-    toast('All data reset');
-  } else if (pendingReset === 'week') {
-    const wk = getWeekId();
-    if (D.weeks && D.weeks[wk]) {
-      // Subtract week counts from all-time
-      const sessions = D.weeks[wk].sessions || {};
-      Object.entries(sessions).forEach(([id, cnt]) => {
-        if (D.allTime && D.allTime[id]) {
-          D.allTime[id] = Math.max(0, D.allTime[id] - cnt);
-        }
-      });
-      D.weeks[wk].sessions = {};
-    }
-    sv();
-    toast('Week reset');
-  }
-  closeConfirm();
-  render();
+function saveBlock(editId) {
+  const name = document.getElementById('mBlockName').value.trim();
+  if (!name) return alert('Block name is required');
+  const description = document.getElementById('mBlockDesc').value.trim();
+  const drills = [...document.querySelectorAll('#mBlockDrills .drill-pick-item.sel')].map(b => b.dataset.id);
+  if (drills.length === 0) return alert('Select at least one drill');
+  if (!DATA.blocks) DATA.blocks = {};
+  const id = editId || 'blk_' + Date.now();
+  DATA.blocks[id] = { name, description, drills };
+  save();
+  closeModal();
 }
 
-// ===== EXPORT =====
-function expData() {
-  const b = new Blob([JSON.stringify(D, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(b);
-  a.download = 'golfos_backup.json';
-  a.click();
-  toast('Exported ✓');
+function saveFocus() {
+  DATA.focus = document.getElementById('mFocus').value.trim();
+  save();
+  closeModal();
 }
 
-// ===== TOAST =====
-function toast(msg) {
-  const t = document.getElementById('tst');
-  t.textContent = msg;
-  t.classList.add('sh');
-  setTimeout(() => t.classList.remove('sh'), 2000);
+function editBlock(id) {
+  openModal('block', { editId: id });
 }
 
-// ===== AUTO WEEK RESET CHECK =====
-// No auto-reset — weeks accumulate naturally, counters reset by virtue of new week ID
+// ── Init ──
+renderAll();
 </script>
 </body>
 </html>
