@@ -228,9 +228,10 @@ const firebaseConfig = {
   authDomain: "liftos-76b82.firebaseapp.com",
   databaseURL: "https://liftos-76b82-default-rtdb.firebaseio.com",
   projectId: "liftos-76b82",
-  storageBucket: "liftos-76b82.appspot.com",
-  messagingSenderId: "842501722711",
-  appId: "1:842501722711:web:YOUR_APP_ID"
+  storageBucket: "liftos-76b82.firebasestorage.app",
+  messagingSenderId: "533099186089",
+  appId: "1:533099186089:web:62af010ca789d2c56f66b8",
+  measurementId: "G-CVVK8HQT19"
 };
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
@@ -464,6 +465,7 @@ function renderDayPanel() {
       html += `
         <div class="entry-card">
           <button class="delete-btn" onclick="deleteEntry('${e.id}')">✕</button>
+          <button class="delete-btn" style="margin-right:4px;" onclick="editEntry('${e.id}')">✎</button>
           <span class="entry-type ${e.type}">${e.type === 'practice' ? 'Practice' : 'Round'}</span>
           ${metaParts.length ? `<div class="entry-meta">${metaParts.join(' · ')}</div>` : ''}
           ${drillTags ? `<div class="entry-drills">${drillTags}</div>` : ''}
@@ -538,6 +540,9 @@ function selectDate(ds) {
   }
   renderCalendar();
   renderDayPanel();
+  setTimeout(() => {
+    document.getElementById('dayPanel').scrollIntoView({ behavior:'smooth', block:'start' });
+  }, 50);
 }
 
 function setCat(c) { activeCat = c; renderDrills(); }
@@ -571,14 +576,18 @@ function openModal(type, prefill) {
   if (type === 'practice') {
     const allDrills = getAllDrills();
     const preselected = (prefill && prefill.drills) || [];
+    const editing = prefill && prefill.editId;
+    const preSessionType = (prefill && prefill.sessionType) || '';
+    const preNotes = (prefill && prefill.notes) || '';
+    const preDate = (prefill && prefill.date) || selectedDate;
     el.innerHTML = `
-      <h3>Log Practice Session</h3>
+      <h3>${editing ? 'Edit' : 'Log'} Practice Session</h3>
       <label>Date</label>
-      <input type="date" id="mDate" value="${selectedDate}">
+      <input type="date" id="mDate" value="${preDate}">
       <label>Session Type</label>
       <div class="tag-row" id="mSessionType">
         ${['Range','Short Game','Putting','Sim','Bunker','Mixed'].map(t =>
-          `<button class="tag-btn" onclick="toggleTag(this)">${t}</button>`
+          `<button class="tag-btn ${t===preSessionType?'sel':''}" onclick="toggleTag(this)">${t}</button>`
         ).join('')}
       </div>
       ${prefill && prefill.blockName ? `<div style="margin-top:8px;font-size:.8rem;color:var(--ac);">Block: ${prefill.blockName}</div>` : ''}
@@ -587,31 +596,32 @@ function openModal(type, prefill) {
         ${allDrills.map(d => `<button class="drill-pick-item ${preselected.includes(d.id)?'sel':''}" data-id="${d.id}" onclick="togglePick(this)">${d.name}</button>`).join('')}
       </div>
       <label>Notes</label>
-      <textarea id="mNotes" placeholder="What did you work on? What clicked? What felt off?"></textarea>
+      <textarea id="mNotes" placeholder="What did you work on? What clicked? What felt off?">${preNotes}</textarea>
       <div class="modal-actions">
         <button class="cancel" onclick="closeModal()">Cancel</button>
-        <button class="save" onclick="savePractice()">Save</button>
+        <button class="save" onclick="savePractice()">${editing?'Update':'Save'}</button>
       </div>`;
   } else if (type === 'round') {
+    const editing = prefill && prefill.editId;
     el.innerHTML = `
-      <h3>Post-Round Notes</h3>
+      <h3>${editing ? 'Edit' : ''} Post-Round Notes</h3>
       <label>Date</label>
-      <input type="date" id="mDate" value="${selectedDate}">
+      <input type="date" id="mDate" value="${(prefill && prefill.date) || selectedDate}">
       <label>Course</label>
-      <input type="text" id="mCourse" placeholder="e.g. St-Lambert, La Seigneurie">
+      <input type="text" id="mCourse" value="${(prefill && prefill.course) || ''}" placeholder="e.g. St-Lambert, La Seigneurie">
       <label>Score (optional)</label>
-      <input type="text" id="mScore" placeholder="e.g. 38 (9 holes)">
+      <input type="text" id="mScore" value="${(prefill && prefill.score) || ''}" placeholder="e.g. 38 (9 holes)">
       <label>What Worked</label>
-      <textarea id="mWorked" placeholder="Shots, clubs, decisions that were dialed…"></textarea>
+      <textarea id="mWorked" placeholder="Shots, clubs, decisions that were dialed…">${(prefill && prefill.worked) || ''}</textarea>
       <label>Decision Errors</label>
-      <textarea id="mDecisions" placeholder="Wrong club choice, bad strategy, forced shots…"></textarea>
+      <textarea id="mDecisions" placeholder="Wrong club choice, bad strategy, forced shots…">${(prefill && prefill.decisions) || ''}</textarea>
       <label>Execution Errors</label>
-      <textarea id="mExecution" placeholder="Pulled iron, chunked chip, three-putted…"></textarea>
+      <textarea id="mExecution" placeholder="Pulled iron, chunked chip, three-putted…">${(prefill && prefill.execution) || ''}</textarea>
       <label>General Notes</label>
-      <textarea id="mNotes" placeholder="Conditions, mindset, anything else…"></textarea>
+      <textarea id="mNotes" placeholder="Conditions, mindset, anything else…">${(prefill && prefill.notes) || ''}</textarea>
       <div class="modal-actions">
         <button class="cancel" onclick="closeModal()">Cancel</button>
-        <button class="save" onclick="saveRound()">Save</button>
+        <button class="save" onclick="saveRound()">${editing?'Update':'Save'}</button>
       </div>`;
   } else if (type === 'block') {
     const allDrills = getAllDrills();
@@ -661,12 +671,13 @@ function savePractice() {
   const sessionType = typeBtn ? typeBtn.textContent : '';
   const drills = [...document.querySelectorAll('#mDrills .drill-pick-item.sel')].map(b => b.dataset.id);
   const notes = document.getElementById('mNotes').value.trim();
-  const id = 'p_' + Date.now();
+  const editId = modalState.prefill && modalState.prefill.editId;
+  const id = editId || 'p_' + Date.now();
   if (!DATA.entries) DATA.entries = {};
   DATA.entries[id] = {
     type: 'practice', date, sessionType, drills, notes,
     blockName: (modalState.prefill && modalState.prefill.blockName) || '',
-    ts: Date.now()
+    ts: editId ? (DATA.entries[id] && DATA.entries[id].ts) || Date.now() : Date.now()
   };
   selectedDate = date;
   save();
@@ -681,11 +692,12 @@ function saveRound() {
   const decisions = document.getElementById('mDecisions').value.trim();
   const execution = document.getElementById('mExecution').value.trim();
   const notes = document.getElementById('mNotes').value.trim();
-  const id = 'r_' + Date.now();
+  const editId = modalState.prefill && modalState.prefill.editId;
+  const id = editId || 'r_' + Date.now();
   if (!DATA.entries) DATA.entries = {};
   DATA.entries[id] = {
     type: 'round', date, course, score, worked, decisions, execution, notes,
-    ts: Date.now()
+    ts: editId ? (DATA.entries[id] && DATA.entries[id].ts) || Date.now() : Date.now()
   };
   selectedDate = date;
   save();
@@ -713,6 +725,16 @@ function saveFocus() {
 
 function editBlock(id) {
   openModal('block', { editId: id });
+}
+
+function editEntry(id) {
+  const e = DATA.entries[id];
+  if (!e) return;
+  if (e.type === 'practice') {
+    openModal('practice', { editId: id, ...e });
+  } else {
+    openModal('round', { editId: id, ...e });
+  }
 }
 
 // ── Init ──
